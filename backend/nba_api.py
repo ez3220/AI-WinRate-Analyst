@@ -63,18 +63,23 @@ async def nba_games(date_taipei: str | None = Query(default=None, alias="date"))
                         continue
                     away = by_team.get(str(row.get("VISITOR_TEAM_ID")), {})
                     home = by_team.get(str(row.get("HOME_TEAM_ID")), {})
-                    raw_date = row.get("GAME_DATE_EST")
+                    # GAME_DATE_EST is often midnight Eastern rather than tip-off.
+                    # Prefer the status clock (e.g. "7:30 pm ET") when available.
+                    status_text = str(row.get("GAME_STATUS_TEXT") or "")
                     start_utc = None
-                    if raw_date:
-                        try:
-                            parsed = datetime.fromisoformat(str(raw_date).replace("Z", "+00:00"))
-                            if parsed.tzinfo is None:
-                                parsed = parsed.replace(tzinfo=ET)
-                            start_utc = parsed.astimezone(ZoneInfo("UTC"))
-                        except ValueError:
-                            start_utc = None
+                    try:
+                        parsed_tip = datetime.strptime(
+                            f"{et_day.isoformat()} {status_text}", "%Y-%m-%d %I:%M %p ET"
+                        ).replace(tzinfo=ET)
+                        start_utc = parsed_tip.astimezone(ZoneInfo("UTC"))
+                    except ValueError:
+                        pass
                     taipei_start = start_utc.astimezone(TAIPEI) if start_utc else None
+                    # Games on the prior Eastern date are normally the target
+                    # Taipei date. Completed games may no longer expose tip-off time.
                     if taipei_start and taipei_start.date() != target:
+                        continue
+                    if not taipei_start and et_day != target - timedelta(days=1):
                         continue
                     games[game_id] = {
                         "id": game_id,

@@ -11,6 +11,7 @@ from prediction_service import prediction_report
 from quant_engine import TeamInput, Market, evaluate
 from live_api import router as live_router
 from backtest_api import router as backtest_router
+from nba_api import router as nba_router
 from runtime_config import cors_origins, validate_runtime
 
 app = FastAPI(title='AI WinRate Analyst API', version='4.0.0')
@@ -23,6 +24,7 @@ app.add_middleware(
 )
 app.include_router(live_router)
 app.include_router(backtest_router)
+app.include_router(nba_router)
 
 
 class TeamPayload(BaseModel):

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'services/backend_api.dart';
+import 'screens/nba_dashboard.dart';
 
 void main() => runApp(const WinRateApp());
 
@@ -19,7 +20,42 @@ class WinRateApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD6B35A)),
           appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF080A0F)),
         ),
-        home: const Dashboard(),
+        home: const SportsHome(),
+      );
+}
+
+class SportsHome extends StatefulWidget {
+  const SportsHome({super.key});
+
+  @override
+  State<SportsHome> createState() => _SportsHomeState();
+}
+
+class _SportsHomeState extends State<SportsHome> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: IndexedStack(
+          index: _selected,
+          children: const [Dashboard(), NbaDashboard()],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _selected,
+          onDestinationSelected: (index) => setState(() => _selected = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.sports_baseball_outlined),
+              selectedIcon: Icon(Icons.sports_baseball),
+              label: 'MLB',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.sports_basketball_outlined),
+              selectedIcon: Icon(Icons.sports_basketball),
+              label: 'NBA',
+            ),
+          ],
+        ),
       );
 }
 

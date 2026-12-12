@@ -20,6 +20,19 @@ class BackendApi {
     return (data['games'] as List<dynamic>?) ?? const [];
   }
 
+  Future<Map<String, dynamic>> nbaGames({String? date}) async {
+    final response = await _client.get(_uri(
+      'nba/games',
+      date == null ? null : {'date': date},
+    ));
+    return _decode(response);
+  }
+
+  Future<Map<String, dynamic>> nbaAnalysisStatus() async {
+    final response = await _client.get(_uri('nba/analysis/status'));
+    return _decode(response);
+  }
+
   Future<List<dynamic>> predictions() async {
     final response = await _client.get(_uri('predictions'));
     final data = _decode(response);
